@@ -1,15 +1,22 @@
-import chromadb
+from langchain_chroma import Chroma
+from langchain_core.documents import Document
 
 class VectorStore:
 
-    def __init__(self):
-        client = chromadb.PersistentClient(path="./chroma_db")
-        self.collection = client.get_or_create_collection(name="call_transcriptions", metadata={"hnsw:space": "cosine"})
+    def __init__(self, embeddings):
+        self.db = Chroma(
+            collection_name="call_transcriptions",
+            embedding_function=embeddings,
+            persist_directory="./chroma_db",
+            collection_metadata={"hnsw:space": "cosine"}
+        )
 
+    def upsert(self, id, document, metadata):
+        doc = Document(page_content=document, metadata=metadata)
+        self.db.add_documents([doc], ids=[id])
 
-    def upsert(self, id, embedding, document, metadata):
-        self.collection.upsert(ids=[id], embeddings=[embedding], documents=[document], metadatas=[metadata])
+    def search(self, query, n_results=5):
+        return self.db.similarity_search(query, k=n_results)
 
-
-    def search(self, query_embedding, n_results=5):
-        return self.collection.query(query_embeddings=[query_embedding], n_results=n_results)    
+    def count(self):
+        return self.db._collection.count()

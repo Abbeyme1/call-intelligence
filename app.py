@@ -1,13 +1,12 @@
 import gradio as gr
-from embedder import Embedder
+from langchain_ollama import OllamaEmbeddings
 from store import VectorStore
 from query import ask
 
-embedder = Embedder()
-store = VectorStore()
+store = VectorStore(OllamaEmbeddings(model="nomic-embed-text"))
 
 def handle(user_input):
-    return ask(user_input, embedder, store)
+    return ask(user_input, store)
 
 gr.Interface(
     fn=handle,

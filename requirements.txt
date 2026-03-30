@@ -1,3 +1,6 @@
-ollama
+langchain
+langchain-ollama
+langchain-chroma
+langchain-text-splitters
 chromadb
 gradio

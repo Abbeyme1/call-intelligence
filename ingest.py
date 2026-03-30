@@ -1,6 +1,6 @@
-from chunker import chunk_generator
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-def ingest(record, embedder, store, enricher):
+def ingest(record, store, enricher):
     call_t = record["text"]
 
     metadata = enricher.enrich(call_t)
@@ -11,9 +11,9 @@ def ingest(record, embedder, store, enricher):
     else:
         metadata["topics"] = str(topics)
 
-    chunks = chunk_generator(call_t)
+    splitter = RecursiveCharacterTextSplitter(chunk_size=600, chunk_overlap=100)
+    chunks = splitter.split_text(call_t)
 
-    for c,i in chunks:
+    for i, c in enumerate(chunks):
         id = f"{record['filename']}_chunk_{i}"
-        metadata["chunk_idx"] = i
-        store.upsert(id, embedder.embed_one(c), c, metadata)
+        store.upsert(id, c, {**metadata, "chunk_idx": i})

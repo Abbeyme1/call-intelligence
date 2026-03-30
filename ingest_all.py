@@ -1,7 +1,6 @@
-
 import zipfile, json, pandas as pd
 from huggingface_hub import hf_hub_download
-from embedder import Embedder
+from langchain_ollama import OllamaEmbeddings
 from store import VectorStore
 from enricher import Enricher
 from ingest import ingest
@@ -33,18 +32,16 @@ print(f"loaded {len(df_calls)} calls")
 
 
 #  ingest all 300 calls to have real data to query against
-
-embedder = Embedder()
-store = VectorStore()
+store = VectorStore(OllamaEmbeddings(model="nomic-embed-text"))
 enricher = Enricher()
 
 for i, row in df_calls.iterrows():
     try:
         record = row.to_dict()
-        ingest(record, embedder, store, enricher)
+        ingest(record, store, enricher)
         if (i + 1) % 10 == 0:
-            print(f"{i+1} calls ingested — {store.collection.count()} chunks in store")
+            print(f"{i+1} calls ingested — {store.count()} chunks in store")
     except Exception as e:
         print(f"error on record {i}: {e}")
 
-print(f"\nDone. Total chunks: {store.collection.count()}")
+print(f"\nDone. Total chunks: {store.count()}")
